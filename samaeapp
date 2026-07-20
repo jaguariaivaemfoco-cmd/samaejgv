@@ -1,0 +1,3418 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <!-- ============================================================
+       SAMAE JAGUARIAÍVA — Central de Atendimento Digital
+       Versão: 1.0.0
+       Arquitetura: Single Page Application (SPA) — index.html único
+       Tecnologias: HTML5, CSS3, JavaScript ES2025, PWA
+       ============================================================ -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#005AA3" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#001f3f" media="(prefers-color-scheme: dark)" />
+  <meta name="description" content="Central de Atendimento Digital do SAMAE Jaguariaíva. Solicite serviços, consulte débitos e muito mais." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SAMAE" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>SAMAE Jaguariaíva — Atendimento Digital</title>
+
+  <!-- PWA Manifest (inline via JS) -->
+  <link rel="manifest" href="#" id="pwa-manifest" />
+
+  <!-- ============================================================
+       ESTILOS GLOBAIS
+       ============================================================ -->
+  <style>
+    /* ── Reset & Base ─────────────────────────────────────────── */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      /* Paleta oficial */
+      --blue-primary:   #005AA3;
+      --blue-dark:      #003B73;
+      --blue-light:     #1a7fd4;
+      --blue-xlight:    #e8f2fc;
+      --white:          #ffffff;
+      --gray-50:        #f8fafc;
+      --gray-100:       #f1f5f9;
+      --gray-200:       #e2e8f0;
+      --gray-300:       #cbd5e1;
+      --gray-400:       #94a3b8;
+      --gray-500:       #64748b;
+      --gray-600:       #475569;
+      --gray-700:       #334155;
+      --gray-800:       #1e293b;
+      --gray-900:       #0f172a;
+      --green:          #16a34a;
+      --green-light:    #dcfce7;
+      --red:            #dc2626;
+      --red-light:      #fee2e2;
+      --orange:         #ea580c;
+      --orange-light:   #ffedd5;
+
+      /* Semântica */
+      --bg:             var(--gray-50);
+      --surface:        var(--white);
+      --surface-2:      var(--gray-100);
+      --text-primary:   var(--gray-900);
+      --text-secondary: var(--gray-500);
+      --text-muted:     var(--gray-400);
+      --border:         var(--gray-200);
+      --shadow-sm:      0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.05);
+      --shadow-md:      0 4px 12px rgba(0,0,0,.10), 0 2px 4px rgba(0,0,0,.06);
+      --shadow-lg:      0 10px 30px rgba(0,0,0,.12), 0 4px 8px rgba(0,0,0,.08);
+      --shadow-xl:      0 20px 50px rgba(0,0,0,.15);
+      --radius-sm:      8px;
+      --radius-md:      14px;
+      --radius-lg:      20px;
+      --radius-xl:      28px;
+      --radius-full:    9999px;
+      --nav-height:     64px;
+      --header-height:  60px;
+      --transition:     .22s cubic-bezier(.4,0,.2,1);
+      --font:           'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* Dark Mode automático */
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg:             #0a1628;
+        --surface:        #0f2040;
+        --surface-2:      #162a4a;
+        --text-primary:   #e2e8f0;
+        --text-secondary: #94a3b8;
+        --text-muted:     #64748b;
+        --border:         #1e3a5f;
+        --shadow-sm:      0 1px 3px rgba(0,0,0,.4);
+        --shadow-md:      0 4px 12px rgba(0,0,0,.5);
+        --shadow-lg:      0 10px 30px rgba(0,0,0,.6);
+      }
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text-primary);
+      min-height: 100dvh;
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    /* ── Scrollbar personalizada ──────────────────────────────── */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--blue-primary); border-radius: 99px; }
+
+    /* ── Seleção ──────────────────────────────────────────────── */
+    ::selection { background: var(--blue-primary); color: #fff; }
+
+    /* ── App Shell ────────────────────────────────────────────── */
+    #app {
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+      max-width: 480px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    /* ── Header ───────────────────────────────────────────────── */
+    #app-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: var(--header-height);
+      background: linear-gradient(135deg, var(--blue-dark) 0%, var(--blue-primary) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      box-shadow: 0 2px 12px rgba(0,58,115,.35);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .header-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-logo-icon {
+      width: 36px;
+      height: 36px;
+      background: transparent;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: none;
+    }
+
+    .header-logo-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header-logo-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: .3px;
+      line-height: 1.1;
+    }
+
+    .header-logo-subtitle {
+      font-size: 10px;
+      color: rgba(255,255,255,.7);
+      letter-spacing: .5px;
+      text-transform: uppercase;
+    }
+
+    .header-back-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      background: rgba(255,255,255,.15);
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: background var(--transition);
+      color: #fff;
+    }
+
+    .header-back-btn:hover { background: rgba(255,255,255,.25); }
+    .header-back-btn.visible { display: flex; }
+
+    .header-title-center {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 15px;
+      font-weight: 600;
+      color: #fff;
+      white-space: nowrap;
+      max-width: 200px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+
+    .header-title-center.visible { opacity: 1; }
+
+    /* ── Conteúdo Principal ───────────────────────────────────── */
+    #main-content {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-bottom: calc(var(--nav-height) + 16px);
+      scroll-behavior: smooth;
+    }
+
+    /* ── Telas (views) ────────────────────────────────────────── */
+    .view {
+      display: none;
+      animation: fadeSlideIn .28s cubic-bezier(.4,0,.2,1);
+      min-height: calc(100dvh - var(--header-height) - var(--nav-height));
+    }
+
+    .view.active { display: block; }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeSlideOut {
+      from { opacity: 1; transform: translateY(0); }
+      to   { opacity: 0; transform: translateY(-12px); }
+    }
+
+    /* ── Hero Banner (Home) ───────────────────────────────────── */
+    .hero-banner {
+      background: linear-gradient(135deg, var(--blue-dark) 0%, var(--blue-primary) 60%, var(--blue-light) 100%);
+      padding: 28px 20px 36px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-banner::before {
+      content: '';
+      position: absolute;
+      top: -40px; right: -40px;
+      width: 200px; height: 200px;
+      background: rgba(255,255,255,.06);
+      border-radius: 50%;
+    }
+
+    .hero-banner::after {
+      content: '';
+      position: absolute;
+      bottom: -60px; left: -30px;
+      width: 160px; height: 160px;
+      background: rgba(255,255,255,.04);
+      border-radius: 50%;
+    }
+
+    .hero-greeting {
+      font-size: 13px;
+      color: rgba(255,255,255,.75);
+      letter-spacing: .5px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .hero-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+
+    .hero-subtitle {
+      font-size: 13px;
+      color: rgba(255,255,255,.7);
+      line-height: 1.4;
+    }
+
+    /* ── Seção de Cards ───────────────────────────────────────── */
+    .section {
+      padding: 20px 16px 0;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      margin-bottom: 12px;
+    }
+
+    /* ── Grid de Cards ────────────────────────────────────────── */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 0 16px 20px;
+    }
+
+    /* Card de serviço */
+    .service-card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 20px 14px 18px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+      transition: transform var(--transition), box-shadow var(--transition);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .service-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .service-card:active {
+      transform: scale(.97);
+    }
+
+    /* Ripple */
+    .service-card .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(0,90,163,.15);
+      transform: scale(0);
+      animation: ripple-anim .55s linear;
+      pointer-events: none;
+    }
+
+    @keyframes ripple-anim {
+      to { transform: scale(4); opacity: 0; }
+    }
+
+    .card-icon-wrap {
+      width: 46px;
+      height: 46px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .card-icon-wrap.blue   { background: var(--blue-xlight); }
+    .card-icon-wrap.green  { background: var(--green-light); }
+    .card-icon-wrap.orange { background: var(--orange-light); }
+    .card-icon-wrap.red    { background: var(--red-light); }
+
+    @media (prefers-color-scheme: dark) {
+      .card-icon-wrap.blue   { background: rgba(0,90,163,.25); }
+      .card-icon-wrap.green  { background: rgba(22,163,74,.2); }
+      .card-icon-wrap.orange { background: rgba(234,88,12,.2); }
+      .card-icon-wrap.red    { background: rgba(220,38,38,.2); }
+    }
+
+    .card-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .card-desc {
+      font-size: 11px;
+      color: var(--text-secondary);
+      line-height: 1.3;
+      margin-top: -4px;
+    }
+
+    .card-arrow {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Card de destaque (largura total) */
+    .service-card.full-width {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      align-items: center;
+      padding: 16px 18px;
+      gap: 14px;
+    }
+
+    .service-card.full-width .card-content {
+      flex: 1;
+    }
+
+    .service-card.full-width .card-label {
+      font-size: 14px;
+    }
+
+    /* Card informativo presencial */
+    .info-card {
+      margin: 0 16px 20px;
+      background: linear-gradient(135deg, var(--blue-dark) 0%, var(--blue-primary) 100%);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+
+    .info-card::before {
+      content: '';
+      position: absolute;
+      top: -20px; right: -20px;
+      width: 120px; height: 120px;
+      background: rgba(255,255,255,.07);
+      border-radius: 50%;
+    }
+
+    .info-card-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .info-card-icon {
+      width: 44px;
+      height: 44px;
+      background: rgba(255,255,255,.15);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .info-card-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .3px;
+      line-height: 1.3;
+    }
+
+    .info-card-subtitle {
+      font-size: 11px;
+      color: rgba(255,255,255,.7);
+      margin-top: 2px;
+    }
+
+    .info-card-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .info-card-list li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: rgba(255,255,255,.9);
+    }
+
+    .info-card-list li::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      background: rgba(255,255,255,.6);
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* ── Formulários ──────────────────────────────────────────── */
+    .form-view {
+      padding: 20px 16px;
+    }
+
+    .form-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 24px;
+      padding: 18px;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+    }
+
+    .form-header-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .form-header-text h2 {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .form-header-text p {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    /* Grupo de campo */
+    .field-group {
+      margin-bottom: 16px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      margin-bottom: 6px;
+    }
+
+    .field-label .required {
+      color: var(--red);
+      margin-left: 2px;
+    }
+
+    /* Input base */
+    .field-input,
+    .field-textarea,
+    .field-select {
+      width: 100%;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      font-size: 15px;
+      font-family: var(--font);
+      color: var(--text-primary);
+      transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .field-input::placeholder,
+    .field-textarea::placeholder {
+      color: var(--text-muted);
+    }
+
+    .field-input:focus,
+    .field-textarea:focus,
+    .field-select:focus {
+      border-color: var(--blue-primary);
+      box-shadow: 0 0 0 3px rgba(0,90,163,.12);
+      background: var(--surface);
+    }
+
+    .field-input.error,
+    .field-textarea.error {
+      border-color: var(--red);
+      box-shadow: 0 0 0 3px rgba(220,38,38,.1);
+    }
+
+    .field-input.success,
+    .field-textarea.success {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(22,163,74,.1);
+    }
+
+    .field-textarea {
+      resize: vertical;
+      min-height: 110px;
+      line-height: 1.5;
+    }
+
+    .field-error-msg {
+      font-size: 11.5px;
+      color: var(--red);
+      margin-top: 5px;
+      display: none;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .field-error-msg.visible { display: flex; }
+
+    /* Checkbox personalizado */
+    .checkbox-wrap {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+      padding: 12px 14px;
+      background: var(--surface-2);
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      transition: border-color var(--transition), background var(--transition);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .checkbox-wrap:hover { border-color: var(--blue-primary); }
+    .checkbox-wrap.checked { border-color: var(--blue-primary); background: var(--blue-xlight); }
+
+    @media (prefers-color-scheme: dark) {
+      .checkbox-wrap.checked { background: rgba(0,90,163,.2); }
+    }
+
+    .checkbox-input {
+      display: none;
+    }
+
+    .checkbox-box {
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--gray-300);
+      border-radius: 6px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--transition);
+      margin-top: 1px;
+    }
+
+    .checkbox-wrap.checked .checkbox-box {
+      background: var(--blue-primary);
+      border-color: var(--blue-primary);
+    }
+
+    .checkbox-label {
+      font-size: 13.5px;
+      color: var(--text-primary);
+      line-height: 1.4;
+    }
+
+    /* Upload de arquivo */
+    .file-upload-area {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-md);
+      padding: 24px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all var(--transition);
+      background: var(--surface);
+      position: relative;
+    }
+
+    .file-upload-area:hover,
+    .file-upload-area.dragover {
+      border-color: var(--blue-primary);
+      background: var(--blue-xlight);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .file-upload-area:hover,
+      .file-upload-area.dragover {
+        background: rgba(0,90,163,.15);
+      }
+    }
+
+    .file-upload-area input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .file-upload-icon {
+      color: var(--blue-primary);
+      margin-bottom: 8px;
+    }
+
+    .file-upload-text {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .file-upload-text strong {
+      color: var(--blue-primary);
+    }
+
+    .file-upload-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .file-selected-info {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--green-light);
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--green);
+      margin-top: 8px;
+    }
+
+    .file-selected-info.visible { display: flex; }
+
+    .file-selected-name {
+      font-size: 13px;
+      color: var(--green);
+      font-weight: 500;
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Alerta de anexo WhatsApp */
+    .whatsapp-attach-notice {
+      display: none;
+      background: var(--orange-light);
+      border: 1.5px solid var(--orange);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: var(--orange);
+      line-height: 1.5;
+    }
+
+    .whatsapp-attach-notice.visible { display: block; }
+
+    /* Botão principal */
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, var(--blue-primary) 0%, var(--blue-dark) 100%);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      font-size: 15px;
+      font-weight: 600;
+      font-family: var(--font);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform var(--transition), box-shadow var(--transition), opacity var(--transition);
+      box-shadow: 0 4px 14px rgba(0,90,163,.35);
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      letter-spacing: .3px;
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 6px 20px rgba(0,90,163,.45);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:active {
+      transform: scale(.98);
+      box-shadow: 0 2px 8px rgba(0,90,163,.3);
+    }
+
+    .btn-primary:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      background: var(--surface);
+      color: var(--blue-primary);
+      border: 1.5px solid var(--blue-primary);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: var(--font);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all var(--transition);
+      margin-top: 10px;
+    }
+
+    .btn-secondary:hover { background: var(--blue-xlight); }
+
+    /* Divisor de botões */
+    .btn-group {
+      margin-top: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* ── Navegação Inferior ───────────────────────────────────── */
+    #bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: var(--nav-height);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      z-index: 100;
+      box-shadow: 0 -4px 20px rgba(0,0,0,.08);
+      padding-bottom: env(safe-area-inset-bottom, 0);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .nav-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      padding: 8px 4px;
+      border-radius: var(--radius-md);
+      transition: all var(--transition);
+      color: var(--text-muted);
+      border: none;
+      background: none;
+      font-family: var(--font);
+      position: relative;
+    }
+
+    .nav-item.active { color: var(--blue-primary); }
+
+    .nav-item-label {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: .2px;
+    }
+
+    .nav-item-dot {
+      position: absolute;
+      top: 6px;
+      width: 4px;
+      height: 4px;
+      background: var(--blue-primary);
+      border-radius: 50%;
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+
+    .nav-item.active .nav-item-dot { opacity: 1; }
+
+    /* ── Toast Notifications ──────────────────────────────────── */
+    #toast-container {
+      position: fixed;
+      top: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: calc(100% - 32px);
+      max-width: 448px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--gray-900);
+      color: #fff;
+      border-radius: var(--radius-md);
+      padding: 13px 16px;
+      font-size: 13.5px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow-lg);
+      animation: toastIn .3s cubic-bezier(.4,0,.2,1);
+      pointer-events: all;
+      border-left: 4px solid var(--blue-primary);
+    }
+
+    .toast.success { border-left-color: var(--green); }
+    .toast.error   { border-left-color: var(--red); }
+    .toast.warning { border-left-color: var(--orange); }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(-12px) scale(.95); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes toastOut {
+      from { opacity: 1; transform: translateY(0) scale(1); }
+      to   { opacity: 0; transform: translateY(-12px) scale(.95); }
+    }
+
+    .toast.removing { animation: toastOut .25s cubic-bezier(.4,0,.2,1) forwards; }
+
+    /* ── Modal ────────────────────────────────────────────────── */
+    #modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.55);
+      z-index: 500;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      padding-bottom: env(safe-area-inset-bottom, 0);
+    }
+
+    #modal-overlay.visible { display: flex; }
+
+    .modal-sheet {
+      background: var(--surface);
+      border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+      width: 100%;
+      max-width: 480px;
+      padding: 24px 20px 32px;
+      animation: sheetIn .3s cubic-bezier(.4,0,.2,1);
+      max-height: 85dvh;
+      overflow-y: auto;
+    }
+
+    @keyframes sheetIn {
+      from { transform: translateY(100%); }
+      to   { transform: translateY(0); }
+    }
+
+    .modal-handle {
+      width: 40px;
+      height: 4px;
+      background: var(--border);
+      border-radius: 99px;
+      margin: 0 auto 20px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .modal-body {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* ── Loading Spinner ──────────────────────────────────────── */
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 2.5px solid rgba(255,255,255,.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      display: none;
+    }
+
+    .spinner.visible { display: block; }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ── Loading Overlay (iframe) ────────────────────────────── */
+    .iframe-loading-overlay {
+      position: absolute;
+      inset: 0;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      z-index: 10;
+      border-radius: var(--radius-lg);
+      opacity: 1;
+      transition: opacity .3s ease;
+    }
+
+    .iframe-loading-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .iframe-loading-text {
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .iframe-spinner {
+      width: 32px;
+      height: 32px;
+      border: 3px solid var(--border);
+      border-top-color: var(--blue-primary);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+
+    /* ── View iFrame ──────────────────────────────────────────── */
+    #iframe-view {
+      display: none;
+      flex-direction: column;
+      height: calc(100dvh - var(--header-height));
+    }
+
+    #iframe-view.active { display: flex; }
+
+    #iframe-view iframe {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: var(--surface);
+    }
+
+    /* ── Seção de informações ─────────────────────────────────── */
+    .contact-info-card {
+      margin: 0 16px 16px;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .contact-info-icon {
+      width: 44px;
+      height: 44px;
+      background: var(--blue-xlight);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .contact-info-icon { background: rgba(0,90,163,.25); }
+    }
+
+    .contact-info-text h3 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .contact-info-text p {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* ── Separador de seção ───────────────────────────────────── */
+    .section-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 4px 16px 16px;
+    }
+
+    /* ── Utilitários ──────────────────────────────────────────── */
+    .hidden { display: none !important; }
+    .mt-8  { margin-top: 8px; }
+    .mt-12 { margin-top: 12px; }
+    .mt-16 { margin-top: 16px; }
+    .mb-16 { margin-bottom: 16px; }
+
+    /* ── Responsividade Desktop ───────────────────────────────── */
+    @media (min-width: 481px) {
+      #app {
+        box-shadow: var(--shadow-xl);
+        border-radius: 0;
+      }
+
+      body {
+        background: var(--gray-200);
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 0;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        body { background: #050d1a; }
+      }
+    }
+
+    /* ── PWA Splash ───────────────────────────────────────────── */
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, var(--blue-dark) 0%, var(--blue-primary) 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity .4s ease, visibility .4s ease;
+    }
+
+    #splash-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-logo {
+      width: 80px;
+      height: 80px;
+      background: rgba(255,255,255,.15);
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      animation: splashPulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes splashPulse {
+      0%, 100% { transform: scale(1); }
+      50%       { transform: scale(1.05); }
+    }
+
+    .splash-title {
+      font-size: 26px;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: .5px;
+    }
+
+    .splash-subtitle {
+      font-size: 13px;
+      color: rgba(255,255,255,.7);
+      margin-top: 6px;
+      letter-spacing: .5px;
+    }
+
+    .splash-loader {
+      margin-top: 40px;
+      width: 40px;
+      height: 4px;
+      background: rgba(255,255,255,.2);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .splash-loader-bar {
+      height: 100%;
+      background: #fff;
+      border-radius: 99px;
+      animation: splashLoad 1.2s ease-in-out forwards;
+    }
+
+    @keyframes splashLoad {
+      from { width: 0%; }
+      to   { width: 100%; }
+    }
+
+    /* ── Glassmorphism (sutil) ────────────────────────────────── */
+    .glass {
+      background: rgba(255,255,255,.08);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,.12);
+    }
+
+    /* ── Badge de status ──────────────────────────────────────── */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .status-badge.online {
+      background: var(--green-light);
+      color: var(--green);
+    }
+
+    .status-badge.online::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      background: var(--green);
+      border-radius: 50%;
+      animation: pulse-dot 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: .6; transform: scale(.8); }
+    }
+
+    /* ── Aviso de campo obrigatório ───────────────────────────── */
+    .required-notice {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .required-notice span { color: var(--red); font-weight: 700; }
+  </style>
+</head>
+<body>
+
+<!-- ============================================================
+     SPLASH SCREEN
+     ============================================================ -->
+<div id="splash-screen" role="status" aria-label="Carregando SAMAE Jaguariaíva">
+  <div class="splash-logo">
+    <img src="https://i.ibb.co/fzd2Htb4/Chat-GPT-Image-8-06-2026-09-53-10.png" alt="Logo SAMAE" style="width:100%; height:100%; object-fit:contain; filter: drop-shadow(0 0 8px rgba(255,255,255,0.3));">
+  </div>
+  <div class="splash-title">SAMAE</div>
+  <div class="splash-subtitle">Jaguariaíva — Atendimento Digital</div>
+  <div class="splash-loader"><div class="splash-loader-bar"></div></div>
+</div>
+
+<!-- ============================================================
+     APP SHELL
+     ============================================================ -->
+<div id="app" role="main">
+
+  <!-- Header -->
+  <header id="app-header" role="banner">
+    <button class="header-back-btn" id="header-back-btn" aria-label="Voltar" onclick="App.goBack()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 12H5M12 5l-7 7 7 7"/>
+      </svg>
+    </button>
+    <div class="header-logo" id="header-logo">
+      <div class="header-logo-icon">
+        <img src="https://i.ibb.co/fzd2Htb4/Chat-GPT-Image-8-06-2026-09-53-10.png" alt="Logo SAMAE" style="width:100%; height:100%; object-fit:contain;">
+      </div>
+      <div class="header-logo-text">
+        <span class="header-logo-title">SAMAE</span>
+        <span class="header-logo-subtitle">Jaguariaíva</span>
+      </div>
+    </div>
+    <div class="header-title-center" id="header-title-center"></div>
+    <div class="status-badge online">Online</div>
+  </header>
+
+  <!-- Conteúdo principal -->
+  <main id="main-content" role="main">
+
+    <!-- ══════════════════════════════════════════════════════════
+         VIEW: HOME
+         ══════════════════════════════════════════════════════════ -->
+    <div id="view-home" class="view active" role="region" aria-label="Início">
+
+      <!-- Hero -->
+      <div class="hero-banner">
+        <div class="hero-greeting">Bem-vindo(a)</div>
+        <div class="hero-title">Atendimento Digital<br></div>
+        <div class="hero-subtitle">Solicite serviços, consulte débitos e muito mais — tudo aqui.</div>
+      </div>
+
+      <!-- Serviços principais -->
+      <div class="section">
+        <div class="section-title">Serviços Digitais</div>
+      </div>
+
+      <div class="cards-grid">
+
+        <!-- Vazamento de Água -->
+        <div class="service-card" role="button" tabindex="0" aria-label="Vazamento de Água"
+             onclick="App.navigate('vazamento-agua')" onkeydown="if(event.key==='Enter')App.navigate('vazamento-agua')">
+          <div class="card-icon-wrap blue">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#005AA3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2C6 8 4 12 4 15a8 8 0 0016 0c0-3-2-7-8-13z"/>
+              <path d="M8 18a4 4 0 004 4"/>
+            </svg>
+          </div>
+          <div>
+            <div class="card-label">Vazamento<br>de Água</div>
+            <div class="card-desc">Reporte agora</div>
+          </div>
+          <div class="card-arrow">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18l6-6-6-6"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Vazamento de Esgoto -->
+        <div class="service-card" role="button" tabindex="0" aria-label="Vazamento de Esgoto"
+             onclick="App.navigate('vazamento-esgoto')" onkeydown="if(event.key==='Enter')App.navigate('vazamento-esgoto')">
+          <div class="card-icon-wrap orange">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ea580c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M12 8v4M12 16h.01"/>
+              <path d="M8 12c0-2.2 1.8-4 4-4s4 1.8 4 4"/>
+            </svg>
+          </div>
+          <div>
+            <div class="card-label">Vazamento<br>de Esgoto</div>
+            <div class="card-desc">Reporte agora</div>
+          </div>
+          <div class="card-arrow">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18l6-6-6-6"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Solicitar Religação -->
+        <div class="service-card" role="button" tabindex="0" aria-label="Solicitar Religação"
+             onclick="App.navigate('religacao')" onkeydown="if(event.key==='Enter')App.navigate('religacao')">
+          <div class="card-icon-wrap green">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="card-label">Solicitar<br>Religação</div>
+            <div class="card-desc">Reconectar serviço</div>
+          </div>
+          <div class="card-arrow">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18l6-6-6-6"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Outras Solicitações -->
+        <div class="service-card" role="button" tabindex="0" aria-label="Outras Solicitações"
+             onclick="App.navigate('outras-solicitacoes')" onkeydown="if(event.key==='Enter')App.navigate('outras-solicitacoes')">
+          <div class="card-icon-wrap blue">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#005AA3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/>
+              <line x1="16" y1="17" x2="8" y2="17"/>
+              <polyline points="10 9 9 9 8 9"/>
+            </svg>
+          </div>
+          <div>
+            <div class="card-label">Outras<br>Solicitações</div>
+            <div class="card-desc">Demais pedidos</div>
+          </div>
+          <div class="card-arrow">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18l6-6-6-6"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Atualização Cadastral -->
+        <div class="service-card" role="button" tabindex="0" aria-label="Atualização Cadastral"
+             onclick="App.navigate('atualizacao-cadastral')" onkeydown="if(event.key==='Enter')App.navigate('atualizacao-cadastral')">
+          <div class="card-icon-wrap blue">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#005AA3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+              <path d="M16 3.13a4 4 0 010 7.75"/>
+            </svg>
+          </div>
+          <div>
+            <div class="card-label">Atualização<br>Cadastral</div>
+            <div class="card-desc">Dados pessoais</div>
+          </div>
+          <div class="card-arrow">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18l6-6-6-6"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Ouvidoria -->
+        <div class="service-card" role="button" tabindex="0" aria-label="Ouvidoria"
+             onclick="App.navigate('ouvidoria')" onkeydown="if(event.key==='Enter')App.navigate('ouvidoria')">
+          <div class="card-icon-wrap red">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="card-label">Ouvidoria</div>
+            <div class="card-desc">Reclamações e sugestões</div>
+          </div>
+          <div class="card-arrow">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18l6-6-6-6"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Consultar Débitos / 2ª Via — full width -->
+        <div class="service-card full-width" role="button" tabindex="0" aria-label="Consultar Débitos e Segunda Via"
+             onclick="App.navigate('debitos')" onkeydown="if(event.key==='Enter')App.navigate('debitos')">
+          <div class="card-icon-wrap blue">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#005AA3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
+              <line x1="1" y1="10" x2="23" y2="10"/>
+            </svg>
+          </div>
+          <div class="card-content">
+            <div class="card-label">Consultar Débitos / 2ª Via</div>
+            <div class="card-desc">Acesse a Agência Virtual para consultar faturas e emitir segunda via</div>
+          </div>
+          <div class="card-arrow">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18l6-6-6-6"/>
+            </svg>
+          </div>
+        </div>
+
+      </div><!-- /cards-grid -->
+
+      <!-- Card informativo: Atendimento Presencial -->
+      <div class="info-card" role="complementary" aria-label="Serviços Presenciais">
+        <div class="info-card-header">
+          <div class="info-card-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+              <polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+          </div>
+          <div>
+            <div class="info-card-title">ATENDIMENTO EXCLUSIVAMENTE PRESENCIAL</div>
+            <div class="info-card-subtitle">Galeria do Pessa — Jaguariaíva/PR</div>
+          </div>
+        </div>
+        <ul class="info-card-list">
+          <li>Nova ligação de água</li>
+          <li>Nova ligação de esgoto</li>
+          <li>Deslocamento de cavalete</li>
+          <li>Mudança de titularidade</li>
+          <li>Reparcelamento de débitos</li>
+        </ul>
+      </div>
+
+      <!-- Contato rápido -->
+      <div class="contact-info-card">
+        <div class="contact-info-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#005AA3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81a19.79 19.79 0 01-3.07-8.63A2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92v2z"/>
+          </svg>
+        </div>
+        <div class="contact-info-text">
+          <h3>WhatsApp SAMAE</h3>
+          <p>(43) 3535-1579 — Atendimento digital</p>
+        </div>
+      </div>
+
+    </div><!-- /view-home -->
+
+    <!-- ══════════════════════════════════════════════════════════
+         VIEW: VAZAMENTO DE ÁGUA
+         ══════════════════════════════════════════════════════════ -->
+    <div id="view-vazamento-agua" class="view" role="region" aria-label="Vazamento de Água">
+      <div class="form-view">
+        <div class="form-header">
+          <div class="form-header-icon" style="background:#e8f2fc;">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#005AA3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2C6 8 4 12 4 15a8 8 0 0016 0c0-3-2-7-8-13z"/>
+              <path d="M8 18a4 4 0 004 4"/>
+            </svg>
+          </div>
+          <div class="form-header-text">
+            <h2>Vazamento de Água</h2>
+            <p>Preencha os dados para registrar o chamado</p>
+          </div>
+        </div>
+
+        <p class="required-notice"><span>*</span> Campos obrigatórios</p>
+
+        <form id="form-vazamento-agua" novalidate>
+
+          <!-- Nome -->
+          <div class="field-group">
+            <label class="field-label" for="va-nome">Nome do Solicitante <span class="required">*</span></label>
+            <input class="field-input" type="text" id="va-nome" name="nome" placeholder="Seu nome completo" autocomplete="name" />
+            <div class="field-error-msg" id="va-nome-err">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+              Informe o nome completo.
+            </div>
+          </div>
+
+          <!-- Telefone -->
+          <div class="field-group">
+            <label class="field-label" for="va-telefone">Telefone / WhatsApp <span class="required">*</span></label>
+            <input class="field-input" type="tel" id="va-telefone" name="telefone" placeholder="(43) 99999-9999" autocomplete="tel" maxlength="15" />
+            <div class="field-error-msg" id="va-telefone-err">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+              Informe um telefone válido.
+            </div>
+          </div>
+
+          <!-- Número da Ligação -->
+          <div class="field-group" id="va-ligacao-group">
+            <label class="field-label" for="va-ligacao">Número da Ligação <span class="required">*</span></label>
+            <input class="field-input" type="text" id="va-ligacao" name="ligacao" placeholder="Ex: 12345" inputmode="numeric" />
+            <div class="field-error-msg" id="va-ligacao-err">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+              Informe o número da ligação.
+            </div>
+          </div>
+
+          <!-- Checkbox: Não sei o número -->
+          <div class="field-group">
+            <label class="checkbox-wrap" id="va-nao-sei-wrap" onclick="App.toggleCheckbox('va-nao-sei', 'va-ligacao-group', 'va-titular-group')">
+              <input type="checkbox" class="checkbox-input" id="va-nao-sei" />
+              <div class="checkbox-box">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="check-icon" style="display:none"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <span class="checkbox-label">Não sei meu número de ligação</span>
+            </label>
+          </div>
+
+          <!-- Nome do Titular (condicional) -->
+          <div class="field-group hidden" id="va-titular-group">
+            <label class="field-label" for="va-titular">Nome do Titular da Fatura <span class="required">*</span></label>
+            <input class="field-input" type="text" id="va-titular" name="titular" placeholder="Nome do titular" />
+            <div class="field-error-msg" id="va-titular-err">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+              Informe o nome do titular.
+            </div>
+          </div>
+
+          <!-- Checkbox: Solicitando para outra pessoa -->
+          <div class="field-group">
+            <label class="checkbox-wrap" id="va-outra-pessoa-wrap" onclick="App.toggleCheckbox('va-outra-pessoa', null, 'va-titular-conta-group')">
+              <input type="checkbox" class="checkbox-input" id="va-outra-pessoa" />
+              <div class="checkbox-box">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="check-icon" style="display:none"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <span class="checkbox-label">Estou solicitando para outra pessoa</span>
+            </label>
+          </div>
+
+          <!-- Nome do Titular da Conta (condicional) -->
+          <div class="field-group hidden" id="va-titular-conta-group">
+            <label class="field-label" for="va-titular-conta">Nome do Titular da Conta <span class="required">*</span></label>
+            <input class="field-input" type="text" id="va-titular-conta" name="titular_conta" placeholder="Nome do titular da conta" />
+            <div class="field-error-msg" id="va-titular-conta-err">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+              Informe o nome do titular da conta.
+            </div>
+          </div>
+
+          <!-- Endereço -->
+          <div class="field-group">
+            <label class="field-label" for="va-endereco">Endereço do Vazamento <span class="required">*</span></label>
+            <input class="field-input" type="text" id="va-endereco" name="endereco" placeholder="Rua, número, bairro" autocomplete="street-address" />
+            <div class="field-error-msg" id="va-endereco-err">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+              Informe o endereço.
+            </div>
+          </div>
+
+          <!-- Ponto de Referência -->
+          <div class="field-group">
+            <label class="field-label" for="va-referencia">Ponto de Referência</label>
+            <input class="field-input" type="text" id="va-referencia" name="referencia" placeholder="Ex: próximo ao mercado X" />
+          </div>
+
+          <!-- Descrição -->
+          <div class="field-group">
+            <label class="field-label" for="va-descricao">Descrição do Problema <span class="required">*</span></label>
+            <textarea class="field-textarea" id="va-descricao" name="descricao" placeholder="Descreva o vazamento (localização exata, intensidade, etc.)"></textarea>
+            <div class="field-error-msg" id="va-descricao-err">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+              Descreva o problema.
+            </div>
+          </div>
+
+          <div class="btn-group">
+            <button type="button" class="btn-primary" onclick="Forms.submitVazamentoAgua()">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.125.558 4.126 1.535 5.862L.057 23.012a.75.75 0 00.931.931l5.15-1.478A11.945 11.945 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.96 0-3.8-.538-5.37-1.47l-.385-.23-3.985 1.143 1.143-3.985-.23-.385A9.944 9.944 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+              Enviar pelo WhatsApp
+              <div class="spinner" id="va-spinner"></div>
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </div><!-- /view-vazamento-agua -->
+
+    <!-- ══════════════════════════════════════════════════════════
+         VIEW: VAZAMENTO DE ESGOTO
+         ══════════════════════════════════════════════════════════ -->
+    <div id="view-vazamento-esgoto" class="view" role="region" aria-label="Vazamento de Esgoto">
+      <div class="form-view">
+        <div class="form-header">
+          <div class="form-header-icon" style="background:#ffedd5;">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ea580c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M12 8v4M12 16h.01"/>
+              <path d="M8 12c0-2.2 1.8-4 4-4s4 1.8 4 4"/>
+            </svg>
+          </div>
+          <div class="form-header-text">
+            <h2>Vazamento de Esgoto</h2>
+            <p>Preencha os dados para registrar o chamado</p>
+          </div>
+        </div>
+
+        <p class="required-notice"><span>*</span> Campos obrigatórios</p>
+
+        <form id="form-vazamento-esgoto" novalidate>
+
+          <div class="field-group">
+            <label class="field-label" for="ve-nome">Nome do Solicitante <span class="required">*</span></label>
+            <input class="field-input" type="text" id="ve-nome" name="nome" placeholder="Seu nome completo" autocomplete="name" />
+            <div class="field-error-msg" id="ve-nome-err">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+              Informe o nome completo.
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="ve-telefone">Telefone / WhatsApp <span class="required">*</span></label>
+            <input class="field-input" type="tel" id="ve-telefone" name="telefone" placeholder="(43) 99999-9999" autocomplete="tel" maxlength="15" />
+            <div class="field-error-msg" id="ve-telefone-err">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+              Informe um telefone válido.
+            </div>
+          </div>
+
+          <div class="field-group" id="ve-ligacao-group">
+            <label class="field-label" for="ve-ligacao">Número da Ligação <span class="required">*</span></label>
+            <input class="field-input" type="text" id="ve-ligacao" name="ligacao" placeholder="Ex: 12345" inputmode="numeric" />
+            <div class="field-error-msg" id="ve-ligacao-err">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+              Informe o número da ligação.
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="checkbox-wrap" id="ve-nao-sei-wrap" onclick="App.toggleCheckbox('ve-nao-sei', 've-ligacao-group', 've-titular-group')">
+              <input type="checkbox" class="checkbox-input" id="ve-nao-sei" />
+              <div class="checkbox-box">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="check-icon" style="display:none"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <span class="checkbox-label">Não sei meu número de ligação</span>
+            </label>
+          </div>
+
+          <div class="field-group hidden" id="ve-titular-group">
+            <label class="field-label" for="ve-titular">Nome do Titular da Fatura <span class="required">*</span></label>
+            <input class="field-input" type="text" id="ve-titular" name="titular" placeholder="Nome do titular" />
+            <div class="field-error-msg" id="ve-titular-err">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+              Informe o nome do titular.
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="checkbox-wrap" id="ve-outra-pessoa-wrap" onclick="App.toggleCheckbox('ve-outra-pessoa', null, 've-titular-conta-group')">
+              <input type="checkbox" class="checkbox-input" id="ve-outra-pessoa" />
+              <div class="checkbox-box">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="check-icon" style="display:none"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <span class="checkbox-label">Estou solicitando para outra pessoa</span>
+            </label>
+          </div>
+
+          <div class="field-group hidden" id="ve-titular-conta-group">
+            <label class="field-label" for="ve-titular-conta">Nome do Titular da Conta <span class="required">*</span></label>
+            <input class="field-input" type="text" id="ve-titular-conta" name="titular_conta" placeholder="Nome do titular da conta" />
+            <div class="field-error-msg" id="ve-titular-conta-err">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+              Informe o nome do titular da conta.
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="ve-endereco">Endereço do Vazamento <span class="required">*</span></label>
+            <input class="field-input" type="text" id="ve-endereco" name="endereco" placeholder="Rua, número, bairro" autocomplete="street-address" />
+            <div class="field-error-msg" id="ve-endereco-err">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+              Informe o endereço.
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="ve-referencia">Ponto de Referência</label>
+            <input class="field-input" type="text" id="ve-referencia" name="referencia" placeholder="Ex: próximo ao mercado X" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="ve-descricao">Descrição do Problema <span class="required">*</span></label>
+            <textarea class="field-textarea" id="ve-descricao" name="descricao" placeholder="Descreva o vazamento de esgoto (localização, intensidade, etc.)"></textarea>
+            <div class="field-error-msg" id="ve-descricao-err">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+              Descreva o problema.
+            </div>
+          </div>
+
+          <div class="btn-group">
+            <button type="button" class="btn-primary" onclick="Forms.submitVazamentoEsgoto()">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.125.558 4.126 1.535 5.862L.057 23.012a.75.75 0 00.931.931l5.15-1.478A11.945 11.945 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.96 0-3.8-.538-5.37-1.47l-.385-.23-3.985 1.143 1.143-3.985-.23-.385A9.944 9.944 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+              Enviar pelo WhatsApp
+              <div class="spinner" id="ve-spinner"></div>
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </div><!-- /view-vazamento-esgoto -->
+
+    <!-- ══════════════════════════════════════════════════════════
+         VIEW: SOLICITAÇÃO DE RELIGAÇÃO
+         ══════════════════════════════════════════════════════════ -->
+    <div id="view-religacao" class="view" role="region" aria-label="Solicitação de Religação">
+      <div class="form-view">
+        <div class="form-header">
+          <div class="form-header-icon" style="background:#dcfce7;">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+            </svg>
+          </div>
+          <div class="form-header-text">
+            <h2>Solicitação de Religação</h2>
+            <p>Informe os dados da ligação</p>
+          </div>
+        </div>
+
+        <p class="required-notice"><span>*</span> Campos obrigatórios</p>
+
+        <form id="form-religacao" novalidate>
+
+          <div class="field-group">
+            <label class="field-label" for="rel-nome">Nome do Solicitante <span class="required">*</span></label>
+            <input class="field-input" type="text" id="rel-nome" name="nome" placeholder="Seu nome completo" autocomplete="name" />
+            <div class="field-error-msg" id="rel-nome-err">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+              Informe o nome completo.
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="rel-telefone">Telefone / WhatsApp <span class="required">*</span></label>
+            <input class="field-input" type="tel" id="rel-telefone" name="telefone" placeholder="(43) 99999-9999" autocomplete="tel" maxlength="15" />
+            <div class="field-error-msg" id="rel-telefone-err">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+              Informe um telefone válido.
+            </div>
+          </div>
+
+          <div class="field-group" id="rel-ligacao-group">
+            <label class="field-label" for="rel-ligacao">Número da Ligação <span class="required">*</span></label>
+            <input class="field-input" type="text" id="rel-ligacao" name="ligacao" placeholder="Ex: 12345" inputmode="numeric" />
+            <div class="field-error-msg" id="rel-ligacao-err">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+              Informe o número da ligação.
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="checkbox-wrap" id="rel-nao-sei-wrap" onclick="App.toggleCheckbox('rel-nao-sei', 'rel-ligacao-group', 'rel-titular-group')">
+              <input type="checkbox" class="checkbox-input" id="rel-nao-sei" />
+              <div class="checkbox-box">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="check-icon" style="display:none"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <span class="checkbox-label">Não sei meu número de ligação</span>
+            </label>
+          </div>
+
+          <div class="field-group hidden" id="rel-titular-group">
+            <label class="field-label" for="rel-titular">Nome do Titular da Fatura <span class="required">*</span></label>
+            <input class="field-input" type="text" id="rel-titular" name="titular" placeholder="Nome do titular" />
+            <div class="field-error-msg" id="rel-titular-err">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+              Informe o nome do titular.
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="checkbox-wrap" id="rel-outra-pessoa-wrap" onclick="App.toggleCheckbox('rel-outra-pessoa', null, 'rel-titular-conta-group')">
+              <input type="checkbox" class="checkbox-input" id="rel-outra-pessoa" />
+              <div class="checkbox-box">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="check-icon" style="display:none"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <span class="checkbox-label">Estou solicitando para outra pessoa</span>
+            </label>
+          </div>
+
+          <div class="field-group hidden" id="rel-titular-conta-group">
+            <label class="field-label" for="rel-titular-conta">Nome do Titular da Conta <span class="required">*</span></label>
+            <input class="field-input" type="text" id="rel-titular-conta" name="titular_conta" placeholder="Nome do titular da conta" />
+            <div class="field-error-msg" id="rel-titular-conta-err">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+              Informe o nome do titular da conta.
+            </div>
+          </div>
+
+          <!-- Aviso sobre comprovantes -->
+          <div class="field-group">
+            <div class="whatsapp-attach-notice visible" style="background: var(--blue-xlight); border-color: var(--blue-primary); color: var(--blue-primary);">
+              <strong>📢 ORIENTAÇÃO IMPORTANTE:</strong><br>
+              Após clicar no botão abaixo e enviar a mensagem no WhatsApp, <strong>encaminhe os comprovantes das faturas pagas</strong> logo em seguida na mesma conversa para agilizar seu atendimento.
+            </div>
+          </div>
+
+          <div class="btn-group">
+            <button type="button" class="btn-primary" onclick="Forms.submitReligacao()">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.125.558 4.126 1.535 5.862L.057 23.012a.75.75 0 00.931.931l5.15-1.478A11.945 11.945 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.96 0-3.8-.538-5.37-1.47l-.385-.23-3.985 1.143 1.143-3.985-.23-.385A9.944 9.944 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+              Enviar pelo WhatsApp
+              <div class="spinner" id="rel-spinner"></div>
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </div><!-- /view-religacao -->
+
+    <!-- ══════════════════════════════════════════════════════════
+         VIEW: OUTRAS SOLICITAÇÕES
+         ══════════════════════════════════════════════════════════ -->
+    <div id="view-outras-solicitacoes" class="view" role="region" aria-label="Outras Solicitações">
+      <div class="form-view">
+        <div class="form-header">
+          <div class="form-header-icon" style="background:#e8f2fc;">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#005AA3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/>
+              <line x1="16" y1="17" x2="8" y2="17"/>
+            </svg>
+          </div>
+          <div class="form-header-text">
+            <h2>Outras Solicitações</h2>
+            <p>Descreva sua solicitação em detalhes</p>
+          </div>
+        </div>
+
+        <p class="required-notice"><span>*</span> Campos obrigatórios</p>
+
+        <form id="form-outras" novalidate>
+
+          <div class="field-group">
+            <label class="field-label" for="out-nome">Nome do Solicitante <span class="required">*</span></label>
+            <input class="field-input" type="text" id="out-nome" name="nome" placeholder="Seu nome completo" autocomplete="name" />
+            <div class="field-error-msg" id="out-nome-err">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+              Informe o nome completo.
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="out-telefone">Telefone / WhatsApp <span class="required">*</span></label>
+            <input class="field-input" type="tel" id="out-telefone" name="telefone" placeholder="(43) 99999-9999" autocomplete="tel" maxlength="15" />
+            <div class="field-error-msg" id="out-telefone-err">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+              Informe um telefone válido.
+            </div>
+          </div>
+
+          <div class="field-group" id="out-ligacao-group">
+            <label class="field-label" for="out-ligacao">Número da Ligação <span class="required">*</span></label>
+            <input class="field-input" type="text" id="out-ligacao" name="ligacao" placeholder="Ex: 12345" inputmode="numeric" />
+            <div class="field-error-msg" id="out-ligacao-err">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+              Informe o número da ligação.
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="checkbox-wrap" id="out-nao-sei-wrap" onclick="App.toggleCheckbox('out-nao-sei', 'out-ligacao-group', 'out-titular-group')">
+              <input type="checkbox" class="checkbox-input" id="out-nao-sei" />
+              <div class="checkbox-box">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="check-icon" style="display:none"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <span class="checkbox-label">Não sei meu número de ligação</span>
+            </label>
+          </div>
+
+          <div class="field-group hidden" id="out-titular-group">
+            <label class="field-label" for="out-titular">Nome do Titular da Fatura <span class="required">*</span></label>
+            <input class="field-input" type="text" id="out-titular" name="titular" placeholder="Nome do titular" />
+            <div class="field-error-msg" id="out-titular-err">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+              Informe o nome do titular.
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="checkbox-wrap" id="out-outra-pessoa-wrap" onclick="App.toggleCheckbox('out-outra-pessoa', null, 'out-titular-conta-group')">
+              <input type="checkbox" class="checkbox-input" id="out-outra-pessoa" />
+              <div class="checkbox-box">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="check-icon" style="display:none"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <span class="checkbox-label">Estou solicitando para outra pessoa</span>
+            </label>
+          </div>
+
+          <div class="field-group hidden" id="out-titular-conta-group">
+            <label class="field-label" for="out-titular-conta">Nome do Titular da Conta <span class="required">*</span></label>
+            <input class="field-input" type="text" id="out-titular-conta" name="titular_conta" placeholder="Nome do titular da conta" />
+            <div class="field-error-msg" id="out-titular-conta-err">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+              Informe o nome do titular da conta.
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="out-solicitacao">Descreva sua Solicitação <span class="required">*</span></label>
+            <textarea class="field-textarea" id="out-solicitacao" name="solicitacao" placeholder="Descreva detalhadamente o que você precisa..." style="min-height:140px;"></textarea>
+            <div class="field-error-msg" id="out-solicitacao-err">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+              Descreva sua solicitação.
+            </div>
+          </div>
+
+          <div class="btn-group">
+            <button type="button" class="btn-primary" onclick="Forms.submitOutras()">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.125.558 4.126 1.535 5.862L.057 23.012a.75.75 0 00.931.931l5.15-1.478A11.945 11.945 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.96 0-3.8-.538-5.37-1.47l-.385-.23-3.985 1.143 1.143-3.985-.23-.385A9.944 9.944 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+              Enviar pelo WhatsApp
+              <div class="spinner" id="out-spinner"></div>
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </div><!-- /view-outras-solicitacoes -->
+
+    <!-- ══════════════════════════════════════════════════════════
+         VIEW: ATUALIZAÇÃO CADASTRAL
+         ══════════════════════════════════════════════════════════ -->
+    <div id="view-atualizacao-cadastral" class="view" role="region" aria-label="Atualização Cadastral">
+      <div class="form-view">
+        <div class="form-header">
+          <div class="form-header-icon" style="background:#e8f2fc;">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#005AA3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+          </div>
+          <div class="form-header-text">
+            <h2>Atualização Cadastral</h2>
+            <p>Mantenha seus dados sempre atualizados</p>
+          </div>
+        </div>
+
+        <p class="required-notice"><span>*</span> Campos obrigatórios</p>
+
+        <form id="form-cadastral" novalidate>
+
+          <div class="field-group">
+            <label class="field-label" for="cad-titular">Nome do Titular <span class="required">*</span></label>
+            <input class="field-input" type="text" id="cad-titular" name="titular" placeholder="Nome completo do titular" autocomplete="name" />
+            <div class="field-error-msg" id="cad-titular-err">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+              Informe o nome do titular.
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="cad-cpf">CPF <span class="required">*</span></label>
+            <input class="field-input" type="text" id="cad-cpf" name="cpf" placeholder="000.000.000-00" inputmode="numeric" maxlength="14" />
+            <div class="field-error-msg" id="cad-cpf-err">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+              Informe um CPF válido.
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="cad-endereco">Endereço <span class="required">*</span></label>
+            <input class="field-input" type="text" id="cad-endereco" name="endereco" placeholder="Rua / Avenida" autocomplete="street-address" />
+            <div class="field-error-msg" id="cad-endereco-err">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+              Informe o endereço.
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="cad-numero">Número <span class="required">*</span></label>
+            <input class="field-input" type="text" id="cad-numero" name="numero" placeholder="Nº" inputmode="numeric" />
+            <div class="field-error-msg" id="cad-numero-err">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+              Informe o número.
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="cad-bairro">Bairro <span class="required">*</span></label>
+            <input class="field-input" type="text" id="cad-bairro" name="bairro" placeholder="Bairro" />
+            <div class="field-error-msg" id="cad-bairro-err">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+              Informe o bairro.
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="cad-cidade">Cidade <span class="required">*</span></label>
+            <input class="field-input" type="text" id="cad-cidade" name="cidade" placeholder="Cidade" value="Jaguariaíva" />
+            <div class="field-error-msg" id="cad-cidade-err">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+              Informe a cidade.
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="cad-cep">CEP <span class="required">*</span></label>
+            <input class="field-input" type="text" id="cad-cep" name="cep" placeholder="00000-000" inputmode="numeric" maxlength="9" />
+            <div class="field-error-msg" id="cad-cep-err">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+              Informe um CEP válido.
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="cad-telefone">Telefone / WhatsApp <span class="required">*</span></label>
+            <input class="field-input" type="tel" id="cad-telefone" name="telefone" placeholder="(43) 99999-9999" autocomplete="tel" maxlength="15" />
+            <div class="field-error-msg" id="cad-telefone-err">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+              Informe um telefone válido.
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="cad-email">E-mail</label>
+            <input class="field-input" type="email" id="cad-email" name="email" placeholder="seu@email.com" autocomplete="email" inputmode="email" />
+            <div class="field-error-msg" id="cad-email-err">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+              Informe um e-mail válido.
+            </div>
+          </div>
+
+          <div class="field-group" id="cad-ligacao-group">
+            <label class="field-label" for="cad-ligacao">Número da Ligação <span class="required">*</span></label>
+            <input class="field-input" type="text" id="cad-ligacao" name="ligacao" placeholder="Ex: 12345" inputmode="numeric" />
+            <div class="field-error-msg" id="cad-ligacao-err">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+              Informe o número da ligação.
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="checkbox-wrap" id="cad-nao-sei-wrap" onclick="App.toggleCheckbox('cad-nao-sei', 'cad-ligacao-group', null)">
+              <input type="checkbox" class="checkbox-input" id="cad-nao-sei" />
+              <div class="checkbox-box">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="check-icon" style="display:none"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <span class="checkbox-label">Não sei meu número da ligação</span>
+            </label>
+          </div>
+
+          <div class="btn-group">
+            <button type="button" class="btn-primary" onclick="Forms.submitCadastral()">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.125.558 4.126 1.535 5.862L.057 23.012a.75.75 0 00.931.931l5.15-1.478A11.945 11.945 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.96 0-3.8-.538-5.37-1.47l-.385-.23-3.985 1.143 1.143-3.985-.23-.385A9.944 9.944 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+              Enviar pelo WhatsApp
+              <div class="spinner" id="cad-spinner"></div>
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </div><!-- /view-atualizacao-cadastral -->
+
+    <!-- ══════════════════════════════════════════════════════════
+         VIEW: OUVIDORIA
+         ══════════════════════════════════════════════════════════ -->
+    <div id="view-ouvidoria" class="view" role="region" aria-label="Ouvidoria">
+      <div class="form-view">
+        <div class="form-header">
+          <div class="form-header-icon" style="background:#fee2e2;">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
+            </svg>
+          </div>
+          <div class="form-header-text">
+            <h2>Ouvidoria</h2>
+            <p>Reclamações, sugestões e elogios</p>
+          </div>
+        </div>
+
+        <p class="required-notice"><span>*</span> Campos obrigatórios</p>
+
+        <form id="form-ouvidoria" novalidate>
+
+
+          <div class="field-group">
+            <label class="field-label" for="ouv-nome">Nome do Solicitante <span class="required">*</span></label>
+            <input class="field-input" type="text" id="ouv-nome" name="nome" placeholder="Seu nome completo" autocomplete="name" />
+            <div class="field-error-msg" id="ouv-nome-err">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+              Informe o nome completo.
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="ouv-telefone">Telefone / WhatsApp <span class="required">*</span></label>
+            <input class="field-input" type="tel" id="ouv-telefone" name="telefone" placeholder="(43) 99999-9999" autocomplete="tel" maxlength="15" />
+            <div class="field-error-msg" id="ouv-telefone-err">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+              Informe um telefone válido.
+            </div>
+          </div>
+
+          <div class="field-group" id="ouv-ligacao-group">
+            <label class="field-label" for="ouv-ligacao">Número da Ligação</label>
+            <input class="field-input" type="text" id="ouv-ligacao" name="ligacao" placeholder="Ex: 12345 (opcional)" inputmode="numeric" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="ouv-titular">Nome do Titular da Conta</label>
+            <input class="field-input" type="text" id="ouv-titular" name="titular" placeholder="Nome do titular (opcional)" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="ouv-assunto">Assunto <span class="required">*</span></label>
+            <input class="field-input" type="text" id="ouv-assunto" name="assunto" placeholder="Ex: Reclamação sobre atendimento" />
+            <div class="field-error-msg" id="ouv-assunto-err">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+              Informe o assunto.
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="ouv-mensagem">Mensagem <span class="required">*</span></label>
+            <textarea class="field-textarea" id="ouv-mensagem" name="mensagem" placeholder="Descreva sua reclamação, sugestão ou elogio em detalhes..." style="min-height:140px;"></textarea>
+            <div class="field-error-msg" id="ouv-mensagem-err">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+              Escreva sua mensagem.
+            </div>
+          </div>
+
+          <div class="btn-group">
+            <button type="button" class="btn-primary" onclick="Forms.submitOuvidoria()">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.125.558 4.126 1.535 5.862L.057 23.012a.75.75 0 00.931.931l5.15-1.478A11.945 11.945 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.96 0-3.8-.538-5.37-1.47l-.385-.23-3.985 1.143 1.143-3.985-.23-.385A9.944 9.944 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+              Enviar pelo WhatsApp
+              <div class="spinner" id="ouv-spinner"></div>
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </div><!-- /view-ouvidoria -->
+
+    <!-- ══════════════════════════════════════════════════════════
+         VIEW: CONSULTAR DÉBITOS (iFrame)
+         ══════════════════════════════════════════════════════════ -->
+    <div id="view-debitos" class="view" role="region" aria-label="Consultar Débitos">
+      <div style="padding:16px 16px 0;">
+        <div class="form-header" style="margin-bottom:12px;">
+          <div class="form-header-icon" style="background:#e8f2fc;">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#005AA3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
+              <line x1="1" y1="10" x2="23" y2="10"/>
+            </svg>
+          </div>
+          <div class="form-header-text">
+            <h2>Agência Virtual</h2>
+            <p>Consulte débitos e emita segunda via</p>
+          </div>
+        </div>
+      </div>
+      <div style="padding:0 16px 16px;">
+        <div style="background:var(--surface);border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-md);border:1px solid var(--border);position:relative;">
+          <div class="iframe-loading-overlay" id="iframe-loading-overlay">
+            <div class="iframe-spinner"></div>
+            <div class="iframe-loading-text">Carregando Agência Virtual...</div>
+          </div>
+          <iframe
+            id="debitos-iframe"
+            src="about:blank"
+            title="Agência Virtual SAMAE Jaguariaíva"
+            style="width:100%;height:calc(100dvh - 220px);min-height:480px;border:none;display:block;"
+            loading="lazy"
+            sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-top-navigation"
+          ></iframe>
+        </div>
+        <p style="font-size:11px;color:var(--text-muted);text-align:center;margin-top:8px;">
+          Caso o conteúdo não carregue, <a href="https://jaguariaiva.sfc.agenciavirtual.cwcsistemas.com.br/login" target="_blank" rel="noopener" style="color:var(--blue-primary);">clique aqui para abrir em nova aba</a>.
+        </p>
+      </div>
+    </div><!-- /view-debitos -->
+
+  </main><!-- /main-content -->
+
+  <!-- ══════════════════════════════════════════════════════════
+       NAVEGAÇÃO INFERIOR
+       ══════════════════════════════════════════════════════════ -->
+  <nav id="bottom-nav" role="navigation" aria-label="Navegação principal">
+
+    <button class="nav-item active" id="nav-home" onclick="App.navigate('home')" aria-label="Início">
+      <div class="nav-item-dot"></div>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+        <polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+      <span class="nav-item-label">Início</span>
+    </button>
+
+    <button class="nav-item" id="nav-servicos" onclick="App.navigate('home')" aria-label="Serviços">
+      <div class="nav-item-dot"></div>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/>
+      </svg>
+      <span class="nav-item-label">Serviços</span>
+    </button>
+
+    <button class="nav-item" id="nav-debitos" onclick="App.navigate('debitos')" aria-label="Débitos">
+      <div class="nav-item-dot"></div>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
+        <line x1="1" y1="10" x2="23" y2="10"/>
+      </svg>
+      <span class="nav-item-label">Débitos</span>
+    </button>
+
+    <button class="nav-item" id="nav-ouvidoria" onclick="App.navigate('ouvidoria')" aria-label="Ouvidoria">
+      <div class="nav-item-dot"></div>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
+      </svg>
+      <span class="nav-item-label">Ouvidoria</span>
+    </button>
+
+  </nav>
+
+</div><!-- /app -->
+
+<!-- ══════════════════════════════════════════════════════════
+     TOAST CONTAINER
+     ══════════════════════════════════════════════════════════ -->
+<div id="toast-container" role="alert" aria-live="polite"></div>
+
+<!-- ══════════════════════════════════════════════════════════
+     MODAL OVERLAY
+     ══════════════════════════════════════════════════════════ -->
+<div id="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title-text">
+  <div class="modal-sheet" id="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-title-text"></div>
+    <div class="modal-body" id="modal-body-text"></div>
+    <div class="modal-actions" id="modal-actions"></div>
+  </div>
+</div>
+
+<!-- ============================================================
+     JAVASCRIPT — MÓDULOS
+     ============================================================ -->
+<script>
+'use strict';
+
+/* ══════════════════════════════════════════════════════════════
+   MÓDULO: CONFIG
+   Configurações globais do sistema
+   ══════════════════════════════════════════════════════════════ */
+const CONFIG = Object.freeze({
+  WHATSAPP_NUMBER: '5543988601609',
+  DEBITOS_URL: 'https://jaguariaiva.sfc.agenciavirtual.cwcsistemas.com.br/login',
+  APP_NAME: 'SAMAE Jaguariaíva',
+  SPLASH_DURATION: 1400,
+});
+
+/* ══════════════════════════════════════════════════════════════
+   MÓDULO: UTILS
+   Utilitários gerais
+   ══════════════════════════════════════════════════════════════ */
+const Utils = (() => {
+
+  /**
+   * Sanitiza string para evitar XSS em mensagens
+   * @param {string} str
+   * @returns {string}
+   */
+  function sanitize(str) {
+    if (typeof str !== 'string') return '';
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;')
+      .trim();
+  }
+
+  /**
+   * Sanitiza para uso em mensagens de texto puro (WhatsApp)
+   * @param {string} str
+   * @returns {string}
+   */
+  function sanitizeText(str) {
+    if (typeof str !== 'string') return '';
+    return str.replace(/[<>]/g, '').trim();
+  }
+
+  /**
+   * Formata telefone: (43) 99999-9999
+   * @param {string} value
+   * @returns {string}
+   */
+  function formatPhone(value) {
+    const digits = value.replace(/\D/g, '').slice(0, 11);
+    if (digits.length <= 2) return digits;
+    if (digits.length <= 6) return `(${digits.slice(0,2)}) ${digits.slice(2)}`;
+    if (digits.length <= 10) return `(${digits.slice(0,2)}) ${digits.slice(2,6)}-${digits.slice(6)}`;
+    return `(${digits.slice(0,2)}) ${digits.slice(2,7)}-${digits.slice(7)}`;
+  }
+
+  /**
+   * Formata CPF: 000.000.000-00
+   * @param {string} value
+   * @returns {string}
+   */
+  function formatCPF(value) {
+    const digits = value.replace(/\D/g, '').slice(0, 11);
+    if (digits.length <= 3) return digits;
+    if (digits.length <= 6) return `${digits.slice(0,3)}.${digits.slice(3)}`;
+    if (digits.length <= 9) return `${digits.slice(0,3)}.${digits.slice(3,6)}.${digits.slice(6)}`;
+    return `${digits.slice(0,3)}.${digits.slice(3,6)}.${digits.slice(6,9)}-${digits.slice(9)}`;
+  }
+
+  /**
+   * Formata CEP: 00000-000
+   * @param {string} value
+   * @returns {string}
+   */
+  function formatCEP(value) {
+    const digits = value.replace(/\D/g, '').slice(0, 8);
+    if (digits.length <= 5) return digits;
+    return `${digits.slice(0,5)}-${digits.slice(5)}`;
+  }
+
+  /**
+   * Valida telefone (mínimo 10 dígitos)
+   * @param {string} phone
+   * @returns {boolean}
+   */
+  function validatePhone(phone) {
+    const digits = phone.replace(/\D/g, '');
+    return digits.length >= 10 && digits.length <= 11;
+  }
+
+  /**
+   * Valida CPF (algoritmo oficial)
+   * @param {string} cpf
+   * @returns {boolean}
+   */
+  function validateCPF(cpf) {
+    const digits = cpf.replace(/\D/g, '');
+    if (digits.length !== 11) return false;
+    if (/^(\d)\1{10}$/.test(digits)) return false;
+
+    let sum = 0;
+    for (let i = 0; i < 9; i++) sum += parseInt(digits[i]) * (10 - i);
+    let remainder = (sum * 10) % 11;
+    if (remainder === 10 || remainder === 11) remainder = 0;
+    if (remainder !== parseInt(digits[9])) return false;
+
+    sum = 0;
+    for (let i = 0; i < 10; i++) sum += parseInt(digits[i]) * (11 - i);
+    remainder = (sum * 10) % 11;
+    if (remainder === 10 || remainder === 11) remainder = 0;
+    return remainder === parseInt(digits[10]);
+  }
+
+  /**
+   * Valida e-mail
+   * @param {string} email
+   * @returns {boolean}
+   */
+  function validateEmail(email) {
+    if (!email) return true; // e-mail é opcional
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  }
+
+  /**
+   * Valida CEP (8 dígitos)
+   * @param {string} cep
+   * @returns {boolean}
+   */
+  function validateCEP(cep) {
+    return cep.replace(/\D/g, '').length === 8;
+  }
+
+  /**
+   * Gera URL do WhatsApp com mensagem codificada
+   * @param {string} message
+   * @returns {string}
+   */
+  function buildWhatsAppURL(message) {
+    return `https://wa.me/${CONFIG.WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+  }
+
+  /**
+   * Abre WhatsApp com a mensagem
+   * @param {string} message
+   */
+  function openWhatsApp(message) {
+    const url = buildWhatsAppURL(message);
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
+
+  return { sanitize, sanitizeText, formatPhone, formatCPF, formatCEP,
+           validatePhone, validateCPF, validateEmail, validateCEP, buildWhatsAppURL, openWhatsApp };
+})();
+
+/* ══════════════════════════════════════════════════════════════
+   MÓDULO: UI
+   Componentes de interface (Toast, Modal, Ripple)
+   ══════════════════════════════════════════════════════════════ */
+const UI = (() => {
+
+  /* ── Toast ──────────────────────────────────────────────── */
+  function showToast(message, type = 'info', duration = 3500) {
+    const container = document.getElementById('toast-container');
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+
+    const icons = {
+      success: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+      error:   '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
+      warning: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ea580c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+      info:    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#005AA3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+    };
+
+    toast.innerHTML = `${icons[type] || icons.info}<span>${message}</span>`;
+    container.appendChild(toast);
+
+    setTimeout(() => {
+      toast.classList.add('removing');
+      setTimeout(() => toast.remove(), 260);
+    }, duration);
+  }
+
+  /* ── Modal ──────────────────────────────────────────────── */
+  function showModal({ title, body, actions = [] }) {
+    document.getElementById('modal-title-text').textContent = title;
+    document.getElementById('modal-body-text').innerHTML = body;
+
+    const actionsEl = document.getElementById('modal-actions');
+    actionsEl.innerHTML = '';
+
+    actions.forEach(action => {
+      const btn = document.createElement('button');
+      btn.className = action.primary ? 'btn-primary' : 'btn-secondary';
+      btn.textContent = action.label;
+      btn.style.marginTop = '0';
+      btn.onclick = () => {
+        hideModal();
+        if (action.callback) action.callback();
+      };
+      actionsEl.appendChild(btn);
+    });
+
+    document.getElementById('modal-overlay').classList.add('visible');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function hideModal() {
+    document.getElementById('modal-overlay').classList.remove('visible');
+    document.body.style.overflow = '';
+  }
+
+  /* ── Ripple Effect ──────────────────────────────────────── */
+  function addRipple(element, event) {
+    const rect = element.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height);
+    const x = (event.clientX || event.touches?.[0]?.clientX || rect.left + rect.width / 2) - rect.left - size / 2;
+    const y = (event.clientY || event.touches?.[0]?.clientY || rect.top + rect.height / 2) - rect.top - size / 2;
+
+    const ripple = document.createElement('span');
+    ripple.className = 'ripple';
+    ripple.style.cssText = `width:${size}px;height:${size}px;left:${x}px;top:${y}px;`;
+    element.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 600);
+  }
+
+  /* ── Validação de campo ─────────────────────────────────── */
+  function setFieldState(inputId, errId, isValid) {
+    const input = document.getElementById(inputId);
+    const err   = document.getElementById(errId);
+    if (!input) return;
+
+    input.classList.toggle('error',   !isValid);
+    input.classList.toggle('success',  isValid);
+    if (err) err.classList.toggle('visible', !isValid);
+  }
+
+  function clearFieldState(inputId, errId) {
+    const input = document.getElementById(inputId);
+    const err   = document.getElementById(errId);
+    if (input) { input.classList.remove('error', 'success'); }
+    if (err)   { err.classList.remove('visible'); }
+  }
+
+  return { showToast, showModal, hideModal, addRipple, setFieldState, clearFieldState };
+})();
+
+/* ══════════════════════════════════════════════════════════════
+   MÓDULO: APP
+   Roteamento SPA e lógica de navegação
+   ══════════════════════════════════════════════════════════════ */
+const App = (() => {
+
+  // Mapa de views
+  const VIEW_MAP = {
+    'home':                  { id: 'view-home',                  title: null,                    nav: 'nav-home' },
+    'vazamento-agua':        { id: 'view-vazamento-agua',        title: 'Vazamento de Água',     nav: null },
+    'vazamento-esgoto':      { id: 'view-vazamento-esgoto',      title: 'Vazamento de Esgoto',   nav: null },
+    'religacao':             { id: 'view-religacao',             title: 'Solicitação de Religação', nav: null },
+    'outras-solicitacoes':   { id: 'view-outras-solicitacoes',   title: 'Outras Solicitações',   nav: null },
+    'atualizacao-cadastral': { id: 'view-atualizacao-cadastral', title: 'Atualização Cadastral', nav: null },
+    'ouvidoria':             { id: 'view-ouvidoria',             title: 'Ouvidoria',             nav: 'nav-ouvidoria' },
+    'debitos':               { id: 'view-debitos',               title: 'Agência Virtual',       nav: 'nav-debitos' },
+  };
+
+  let currentView = 'home';
+  let history = ['home'];
+
+  /**
+   * Navega para uma view
+   * @param {string} viewKey
+   */
+  function navigate(viewKey) {
+    if (!VIEW_MAP[viewKey]) return;
+    if (currentView === viewKey) return;
+
+    // Oculta view atual
+    const currentEl = document.getElementById(VIEW_MAP[currentView].id);
+    if (currentEl) currentEl.classList.remove('active');
+
+    // Mostra nova view
+    const newEl = document.getElementById(VIEW_MAP[viewKey].id);
+    if (newEl) newEl.classList.add('active');
+
+    // Atualiza header
+    const backBtn       = document.getElementById('header-back-btn');
+    const headerLogo    = document.getElementById('header-logo');
+    const headerTitle   = document.getElementById('header-title-center');
+    const statusBadge   = document.querySelector('.status-badge');
+
+    if (viewKey === 'home') {
+      backBtn.classList.remove('visible');
+      headerLogo.style.display = 'flex';
+      headerTitle.classList.remove('visible');
+      headerTitle.textContent = '';
+      if (statusBadge) statusBadge.style.display = '';
+    } else {
+      backBtn.classList.add('visible');
+      headerLogo.style.display = 'none';
+      headerTitle.textContent = VIEW_MAP[viewKey].title || '';
+      headerTitle.classList.add('visible');
+      if (statusBadge) statusBadge.style.display = 'none';
+    }
+
+    // Atualiza nav inferior
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    if (VIEW_MAP[viewKey].nav) {
+      const navEl = document.getElementById(VIEW_MAP[viewKey].nav);
+      if (navEl) navEl.classList.add('active');
+    }
+
+    // Carrega iframe de débitos quando necessário
+    if (viewKey === 'debitos') {
+      const iframe = document.getElementById('debitos-iframe');
+      const loadingOverlay = document.getElementById('iframe-loading-overlay');
+      if (iframe && iframe.src === 'about:blank') {
+        if (loadingOverlay) loadingOverlay.classList.remove('hidden');
+        const loadTimeout = setTimeout(() => {
+          if (loadingOverlay) loadingOverlay.classList.add('hidden');
+        }, 8000);
+        iframe.onload = () => {
+          clearTimeout(loadTimeout);
+          if (loadingOverlay) loadingOverlay.classList.add('hidden');
+        };
+        iframe.src = CONFIG.DEBITOS_URL;
+      }
+    }
+
+    // Scroll para o topo
+    const mainContent = document.getElementById('main-content');
+    if (mainContent) mainContent.scrollTo({ top: 0, behavior: 'smooth' });
+
+    history.push(viewKey);
+    currentView = viewKey;
+  }
+
+  /**
+   * Volta para a view anterior
+   */
+  function goBack() {
+    if (history.length > 1) {
+      history.pop();
+      const prev = history[history.length - 1];
+      history.pop(); // será readicionado pelo navigate
+      navigate(prev);
+    } else {
+      navigate('home');
+    }
+  }
+
+  /**
+   * Alterna estado de checkbox e mostra/oculta grupos
+   * @param {string} checkboxId
+   * @param {string|null} hideGroupId - grupo a ocultar quando marcado
+   * @param {string|null} showGroupId - grupo a mostrar quando marcado
+   */
+  function toggleCheckbox(checkboxId, hideGroupId, showGroupId) {
+    const checkbox = document.getElementById(checkboxId);
+    const wrap     = checkbox?.closest('.checkbox-wrap');
+    if (!checkbox) return;
+
+    checkbox.checked = !checkbox.checked;
+    const isChecked = checkbox.checked;
+
+    // Atualiza visual
+    if (wrap) {
+      wrap.classList.toggle('checked', isChecked);
+      const icon = wrap.querySelector('.check-icon');
+      if (icon) icon.style.display = isChecked ? 'block' : 'none';
+    }
+
+    // Mostra/oculta grupos
+    if (hideGroupId) {
+      const hideEl = document.getElementById(hideGroupId);
+      if (hideEl) {
+        hideEl.classList.toggle('hidden', isChecked);
+        // Limpa o campo ao ocultar
+        const input = hideEl.querySelector('.field-input');
+        if (input && isChecked) input.value = '';
+      }
+    }
+
+    if (showGroupId) {
+      const showEl = document.getElementById(showGroupId);
+      if (showEl) {
+        showEl.classList.toggle('hidden', !isChecked);
+        // Limpa o campo ao ocultar
+        if (!isChecked) {
+          const input = showEl.querySelector('.field-input');
+          if (input) input.value = '';
+        }
+      }
+    }
+  }
+
+  /**
+   * Trata seleção de arquivo
+   */
+  function handleFileSelect(inputId, infoId, nameId, noticeId) {
+    const input  = document.getElementById(inputId);
+    const info   = document.getElementById(infoId);
+    const name   = document.getElementById(nameId);
+    const notice = document.getElementById(noticeId);
+
+    if (input?.files?.length > 0) {
+      const file = input.files[0];
+      if (name)   name.textContent = file.name;
+      if (info)   info.classList.add('visible');
+      if (notice) notice.classList.add('visible');
+      UI.showToast('Arquivo selecionado com sucesso!', 'success');
+    }
+  }
+
+  return { navigate, goBack, toggleCheckbox, handleFileSelect };
+})();
+
+/* ══════════════════════════════════════════════════════════════
+   MÓDULO: VALIDATOR
+   Validações de formulário
+   ══════════════════════════════════════════════════════════════ */
+const Validator = (() => {
+
+  /**
+   * Valida um campo obrigatório
+   */
+  function required(inputId, errId, label = 'Este campo é obrigatório.') {
+    const input = document.getElementById(inputId);
+    if (!input) return true;
+    const value = input.value.trim();
+    const valid = value.length > 0;
+    UI.setFieldState(inputId, errId, valid);
+    return valid;
+  }
+
+  /**
+   * Valida telefone
+   */
+  function phone(inputId, errId) {
+    const input = document.getElementById(inputId);
+    if (!input) return true;
+    const valid = Utils.validatePhone(input.value);
+    UI.setFieldState(inputId, errId, valid);
+    return valid;
+  }
+
+  /**
+   * Valida CPF
+   */
+  function cpf(inputId, errId) {
+    const input = document.getElementById(inputId);
+    if (!input) return true;
+    const valid = Utils.validateCPF(input.value);
+    UI.setFieldState(inputId, errId, valid);
+    return valid;
+  }
+
+  /**
+   * Valida e-mail (opcional)
+   */
+  function email(inputId, errId) {
+    const input = document.getElementById(inputId);
+    if (!input || !input.value.trim()) return true; // opcional
+    const valid = Utils.validateEmail(input.value);
+    UI.setFieldState(inputId, errId, valid);
+    return valid;
+  }
+
+  /**
+   * Valida CEP
+   */
+  function cep(inputId, errId) {
+    const input = document.getElementById(inputId);
+    if (!input) return true;
+    const valid = Utils.validateCEP(input.value);
+    UI.setFieldState(inputId, errId, valid);
+    return valid;
+  }
+
+  /**
+   * Valida campo condicional (visível e obrigatório)
+   */
+  function conditionalRequired(groupId, inputId, errId) {
+    const group = document.getElementById(groupId);
+    if (!group || group.classList.contains('hidden')) return true;
+    return required(inputId, errId);
+  }
+
+  return { required, phone, cpf, email, cep, conditionalRequired };
+})();
+
+/* ══════════════════════════════════════════════════════════════
+   MÓDULO: FORMS
+   Lógica de submissão de cada formulário
+   ══════════════════════════════════════════════════════════════ */
+const Forms = (() => {
+
+  /**
+   * Obtém valor seguro de campo
+   */
+  function val(id) {
+    const el = document.getElementById(id);
+    return el ? Utils.sanitizeText(el.value) : '';
+  }
+
+  /**
+   * Verifica se grupo está visível
+   */
+  function isVisible(groupId) {
+    const el = document.getElementById(groupId);
+    return el && !el.classList.contains('hidden');
+  }
+
+  /**
+   * Mostra loading no botão
+   */
+  function setLoading(spinnerId, btnEl, loading) {
+    const spinner = document.getElementById(spinnerId);
+    if (spinner) spinner.classList.toggle('visible', loading);
+    if (btnEl) btnEl.disabled = loading;
+  }
+
+  /* ── Linha de identificação ─────────────────────────────── */
+  function buildIdentLine(prefix, naoSeiId, ligacaoId, titularId, titularContaId) {
+    const naoSei = document.getElementById(naoSeiId)?.checked;
+    const outraPessoa = document.getElementById(titularContaId?.replace('titular-conta', 'outra-pessoa'))?.checked;
+
+    let lines = '';
+
+    if (naoSei) {
+      lines += `\n👤 Titular da Fatura: ${val(titularId)}`;
+    } else {
+      lines += `\n🔢 Número da Ligação: ${val(ligacaoId)}`;
+    }
+
+    if (outraPessoa) {
+      lines += `\n👥 Titular da Conta: ${val(titularContaId)}`;
+    }
+
+    return lines;
+  }
+
+  /* ── VAZAMENTO DE ÁGUA ──────────────────────────────────── */
+  function submitVazamentoAgua() {
+    let valid = true;
+
+    valid = Validator.required('va-nome',     'va-nome-err')     && valid;
+    valid = Validator.phone('va-telefone',    'va-telefone-err') && valid;
+
+    const naoSei = document.getElementById('va-nao-sei')?.checked;
+    if (!naoSei) {
+      valid = Validator.required('va-ligacao', 'va-ligacao-err') && valid;
+    } else {
+      valid = Validator.conditionalRequired('va-titular-group', 'va-titular', 'va-titular-err') && valid;
+    }
+
+    const outraPessoa = document.getElementById('va-outra-pessoa')?.checked;
+    if (outraPessoa) {
+      valid = Validator.conditionalRequired('va-titular-conta-group', 'va-titular-conta', 'va-titular-conta-err') && valid;
+    }
+
+    valid = Validator.required('va-endereco',  'va-endereco-err')  && valid;
+    valid = Validator.required('va-descricao', 'va-descricao-err') && valid;
+
+    if (!valid) {
+      UI.showToast('Preencha todos os campos obrigatórios.', 'error');
+      return;
+    }
+
+    const ligacaoInfo = naoSei
+      ? `Titular da Fatura: ${val('va-titular')}`
+      : `Número da Ligação: ${val('va-ligacao')}`;
+
+    const outraPessoaInfo = outraPessoa
+      ? `\nTitular da Conta: ${val('va-titular-conta')}`
+      : '';
+
+    const referencia = val('va-referencia') ? `\nPonto de Referência: ${val('va-referencia')}` : '';
+
+    const msg =
+`━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🚰 SOLICITAÇÃO SAMAE JAGUARIAÍVA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📋 Serviço: Vazamento de Água
+
+👤 Solicitante: ${val('va-nome')}
+📱 Telefone: ${val('va-telefone')}
+${ligacaoInfo}${outraPessoaInfo}
+
+📍 Endereço: ${val('va-endereco')}${referencia}
+
+📝 Descrição:
+${val('va-descricao')}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Enviado via Central de Atendimento Digital SAMAE`;
+
+    Utils.openWhatsApp(msg);
+    UI.showToast('Abrindo WhatsApp...', 'success');
+  }
+
+  /* ── VAZAMENTO DE ESGOTO ────────────────────────────────── */
+  function submitVazamentoEsgoto() {
+    let valid = true;
+
+    valid = Validator.required('ve-nome',     've-nome-err')     && valid;
+    valid = Validator.phone('ve-telefone',    've-telefone-err') && valid;
+
+    const naoSei = document.getElementById('ve-nao-sei')?.checked;
+    if (!naoSei) {
+      valid = Validator.required('ve-ligacao', 've-ligacao-err') && valid;
+    } else {
+      valid = Validator.conditionalRequired('ve-titular-group', 've-titular', 've-titular-err') && valid;
+    }
+
+    const outraPessoa = document.getElementById('ve-outra-pessoa')?.checked;
+    if (outraPessoa) {
+      valid = Validator.conditionalRequired('ve-titular-conta-group', 've-titular-conta', 've-titular-conta-err') && valid;
+    }
+
+    valid = Validator.required('ve-endereco',  've-endereco-err')  && valid;
+    valid = Validator.required('ve-descricao', 've-descricao-err') && valid;
+
+    if (!valid) {
+      UI.showToast('Preencha todos os campos obrigatórios.', 'error');
+      return;
+    }
+
+    const ligacaoInfo = naoSei
+      ? `Titular da Fatura: ${val('ve-titular')}`
+      : `Número da Ligação: ${val('ve-ligacao')}`;
+
+    const outraPessoaInfo = outraPessoa
+      ? `\nTitular da Conta: ${val('ve-titular-conta')}`
+      : '';
+
+    const referencia = val('ve-referencia') ? `\nPonto de Referência: ${val('ve-referencia')}` : '';
+
+    const msg =
+`━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🚧 SOLICITAÇÃO SAMAE JAGUARIAÍVA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📋 Serviço: Vazamento de Esgoto
+
+👤 Solicitante: ${val('ve-nome')}
+📱 Telefone: ${val('ve-telefone')}
+${ligacaoInfo}${outraPessoaInfo}
+
+📍 Endereço: ${val('ve-endereco')}${referencia}
+
+📝 Descrição:
+${val('ve-descricao')}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Enviado via Central de Atendimento Digital SAMAE`;
+
+    Utils.openWhatsApp(msg);
+    UI.showToast('Abrindo WhatsApp...', 'success');
+  }
+
+  /* ── RELIGAÇÃO ──────────────────────────────────────────── */
+  function submitReligacao() {
+    let valid = true;
+
+    valid = Validator.required('rel-nome',     'rel-nome-err')     && valid;
+    valid = Validator.phone('rel-telefone',    'rel-telefone-err') && valid;
+
+    const naoSei = document.getElementById('rel-nao-sei')?.checked;
+    if (!naoSei) {
+      valid = Validator.required('rel-ligacao', 'rel-ligacao-err') && valid;
+    } else {
+      valid = Validator.conditionalRequired('rel-titular-group', 'rel-titular', 'rel-titular-err') && valid;
+    }
+
+    const outraPessoa = document.getElementById('rel-outra-pessoa')?.checked;
+    if (outraPessoa) {
+      valid = Validator.conditionalRequired('rel-titular-conta-group', 'rel-titular-conta', 'rel-titular-conta-err') && valid;
+    }
+
+    // Comprovante removido conforme solicitação, agora apenas orientativo via mensagem.
+
+    if (!valid) {
+      UI.showToast('Preencha todos os campos obrigatórios.', 'error');
+      return;
+    }
+
+    const ligacaoInfo = naoSei
+      ? `Titular da Fatura: ${val('rel-titular')}`
+      : `Número da Ligação: ${val('rel-ligacao')}`;
+
+    const outraPessoaInfo = outraPessoa
+      ? `\nTitular da Conta: ${val('rel-titular-conta')}`
+      : '';
+
+    const msg =
+`━━━━━━━━━━━━━━━━━━━━━━━━━━━
+⚡ SOLICITAÇÃO SAMAE JAGUARIAÍVA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📋 Serviço: Solicitação de Religação
+
+👤 Solicitante: ${val('rel-nome')}
+📱 Telefone: ${val('rel-telefone')}
+${ligacaoInfo}${outraPessoaInfo}
+
+📎 Comprovante de Pagamento:
+Encaminharei os comprovantes das faturas pagas logo em seguida.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Enviado via Central de Atendimento Digital SAMAE`;
+
+    Utils.openWhatsApp(msg);
+    UI.showToast('Abrindo WhatsApp... Não esqueça de enviar os comprovantes!', 'info', 5000);
+  }
+
+  /* ── OUTRAS SOLICITAÇÕES ────────────────────────────────── */
+  function submitOutras() {
+    let valid = true;
+
+    valid = Validator.required('out-nome',        'out-nome-err')        && valid;
+    valid = Validator.phone('out-telefone',        'out-telefone-err')    && valid;
+
+    const naoSei = document.getElementById('out-nao-sei')?.checked;
+    if (!naoSei) {
+      valid = Validator.required('out-ligacao', 'out-ligacao-err') && valid;
+    } else {
+      valid = Validator.conditionalRequired('out-titular-group', 'out-titular', 'out-titular-err') && valid;
+    }
+
+    const outraPessoa = document.getElementById('out-outra-pessoa')?.checked;
+    if (outraPessoa) {
+      valid = Validator.conditionalRequired('out-titular-conta-group', 'out-titular-conta', 'out-titular-conta-err') && valid;
+    }
+
+    valid = Validator.required('out-solicitacao', 'out-solicitacao-err') && valid;
+
+    if (!valid) {
+      UI.showToast('Preencha todos os campos obrigatórios.', 'error');
+      return;
+    }
+
+    const ligacaoInfo = naoSei
+      ? `Titular da Fatura: ${val('out-titular')}`
+      : `Número da Ligação: ${val('out-ligacao')}`;
+
+    const outraPessoaInfo = outraPessoa
+      ? `\nTitular da Conta: ${val('out-titular-conta')}`
+      : '';
+
+    const msg =
+`━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📄 SOLICITAÇÃO SAMAE JAGUARIAÍVA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📋 Serviço: Outras Solicitações
+
+👤 Solicitante: ${val('out-nome')}
+📱 Telefone: ${val('out-telefone')}
+${ligacaoInfo}${outraPessoaInfo}
+
+📝 Solicitação:
+${val('out-solicitacao')}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Enviado via Central de Atendimento Digital SAMAE`;
+
+    Utils.openWhatsApp(msg);
+    UI.showToast('Abrindo WhatsApp...', 'success');
+  }
+
+  /* ── ATUALIZAÇÃO CADASTRAL ──────────────────────────────── */
+  function submitCadastral() {
+    let valid = true;
+
+    valid = Validator.required('cad-titular',  'cad-titular-err')  && valid;
+    valid = Validator.cpf('cad-cpf',           'cad-cpf-err')      && valid;
+    valid = Validator.required('cad-endereco', 'cad-endereco-err') && valid;
+    valid = Validator.required('cad-numero',   'cad-numero-err')   && valid;
+    valid = Validator.required('cad-bairro',   'cad-bairro-err')   && valid;
+    valid = Validator.required('cad-cidade',   'cad-cidade-err')   && valid;
+    valid = Validator.cep('cad-cep',           'cad-cep-err')      && valid;
+    valid = Validator.phone('cad-telefone',    'cad-telefone-err') && valid;
+    valid = Validator.email('cad-email',       'cad-email-err')    && valid;
+
+    const naoSei = document.getElementById('cad-nao-sei')?.checked;
+    if (!naoSei) {
+      valid = Validator.required('cad-ligacao', 'cad-ligacao-err') && valid;
+    }
+
+    if (!valid) {
+      UI.showToast('Preencha todos os campos obrigatórios corretamente.', 'error');
+      return;
+    }
+
+    const ligacaoInfo = naoSei
+      ? 'Número da Ligação: Não informado'
+      : `Número da Ligação: ${val('cad-ligacao')}`;
+
+    const emailInfo = val('cad-email') ? `\n📧 E-mail: ${val('cad-email')}` : '';
+
+    const msg =
+`━━━━━━━━━━━━━━━━━━━━━━━━━━━
+👤 SOLICITAÇÃO SAMAE JAGUARIAÍVA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📋 Serviço: Atualização Cadastral
+
+👤 Titular: ${val('cad-titular')}
+🪪 CPF: ${val('cad-cpf')}
+
+📍 Endereço Completo:
+${val('cad-endereco')}, ${val('cad-numero')}
+Bairro: ${val('cad-bairro')}
+Cidade: ${val('cad-cidade')}
+CEP: ${val('cad-cep')}
+
+📱 Telefone: ${val('cad-telefone')}${emailInfo}
+🔢 ${ligacaoInfo}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Enviado via Central de Atendimento Digital SAMAE`;
+
+    Utils.openWhatsApp(msg);
+    UI.showToast('Abrindo WhatsApp...', 'success');
+  }
+
+  /* ── OUVIDORIA ──────────────────────────────────────────── */
+  function submitOuvidoria() {
+    let valid = true;
+
+    valid = Validator.required('ouv-nome',     'ouv-nome-err')     && valid;
+    valid = Validator.phone('ouv-telefone',    'ouv-telefone-err') && valid;
+    valid = Validator.required('ouv-assunto',  'ouv-assunto-err')  && valid;
+    valid = Validator.required('ouv-mensagem', 'ouv-mensagem-err') && valid;
+
+    if (!valid) {
+      UI.showToast('Preencha todos os campos obrigatórios.', 'error');
+      return;
+    }
+
+    const ligacaoInfo = val('ouv-ligacao') ? `\n🔢 Número da Ligação: ${val('ouv-ligacao')}` : '';
+    const titularInfo = val('ouv-titular') ? `\n👥 Titular da Conta: ${val('ouv-titular')}` : '';
+
+    const msg =
+`━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📢 OUVIDORIA — SAMAE JAGUARIAÍVA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+👤 Nome: ${val('ouv-nome')}
+📱 Telefone: ${val('ouv-telefone')}${ligacaoInfo}${titularInfo}
+
+📌 Assunto: ${val('ouv-assunto')}
+
+💬 Mensagem:
+${val('ouv-mensagem')}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Enviado via Central de Atendimento Digital SAMAE`;
+
+    Utils.openWhatsApp(msg);
+    UI.showToast('Abrindo WhatsApp...', 'success');
+  }
+
+  return { submitVazamentoAgua, submitVazamentoEsgoto, submitReligacao,
+           submitOutras, submitCadastral, submitOuvidoria };
+})();
+
+/* ══════════════════════════════════════════════════════════════
+   MÓDULO: MASKS
+   Máscaras de entrada para campos de formulário
+   ══════════════════════════════════════════════════════════════ */
+const Masks = (() => {
+
+  function applyPhone(inputId) {
+    const el = document.getElementById(inputId);
+    if (!el) return;
+    el.addEventListener('input', () => {
+      el.value = Utils.formatPhone(el.value);
+    });
+  }
+
+  function applyCPF(inputId) {
+    const el = document.getElementById(inputId);
+    if (!el) return;
+    el.addEventListener('input', () => {
+      el.value = Utils.formatCPF(el.value);
+    });
+  }
+
+  function applyCEP(inputId) {
+    const el = document.getElementById(inputId);
+    if (!el) return;
+    el.addEventListener('input', () => {
+      el.value = Utils.formatCEP(el.value);
+    });
+  }
+
+  function init() {
+    // Telefones
+    ['va-telefone','ve-telefone','rel-telefone','out-telefone','cad-telefone','ouv-telefone'].forEach(applyPhone);
+    // CPF
+    applyCPF('cad-cpf');
+    // CEP
+    applyCEP('cad-cep');
+
+    // Limpa estado de erro ao digitar
+    document.querySelectorAll('.field-input, .field-textarea').forEach(input => {
+      input.addEventListener('input', () => {
+        if (input.classList.contains('error')) {
+          input.classList.remove('error');
+          const errId = input.id + '-err';
+          const err = document.getElementById(errId);
+          if (err) err.classList.remove('visible');
+        }
+      });
+    });
+  }
+
+  return { init };
+})();
+
+/* ══════════════════════════════════════════════════════════════
+   MÓDULO: PWA
+   Progressive Web App — Manifest e Service Worker
+   ══════════════════════════════════════════════════════════════ */
+const PWA = (() => {
+
+  function injectManifest() {
+    const manifest = {
+      name: 'SAMAE Jaguariaíva — Atendimento Digital',
+      short_name: 'SAMAE',
+      description: 'Central de Atendimento Digital do SAMAE Jaguariaíva',
+      start_url: './',
+      display: 'standalone',
+      orientation: 'portrait-primary',
+      background_color: '#003B73',
+      theme_color: '#005AA3',
+      lang: 'pt-BR',
+      icons: [
+        {
+          src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%23005AA3'/%3E%3Ccircle cx='96' cy='96' r='60' fill='none' stroke='white' stroke-width='8'/%3E%3Ccircle cx='96' cy='96' r='30' fill='white'/%3E%3C/svg%3E",
+          sizes: '192x192',
+          type: 'image/svg+xml',
+          purpose: 'any maskable'
+        },
+        {
+          src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%23005AA3'/%3E%3Ccircle cx='256' cy='256' r='160' fill='none' stroke='white' stroke-width='20'/%3E%3Ccircle cx='256' cy='256' r='80' fill='white'/%3E%3C/svg%3E",
+          sizes: '512x512',
+          type: 'image/svg+xml',
+          purpose: 'any maskable'
+        }
+      ],
+      categories: ['utilities', 'productivity'],
+      shortcuts: [
+        {
+          name: 'Vazamento de Água',
+          url: './#vazamento-agua',
+          description: 'Reportar vazamento de água'
+        },
+        {
+          name: 'Consultar Débitos',
+          url: './#debitos',
+          description: 'Consultar débitos e segunda via'
+        }
+      ]
+    };
+
+    const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+    const url  = URL.createObjectURL(blob);
+    const link = document.getElementById('pwa-manifest');
+    if (link) link.href = url;
+  }
+
+  function registerServiceWorker() {
+    if (!('serviceWorker' in navigator)) return;
+
+    const swCode = `
+const CACHE_NAME = 'samae-v1';
+const STATIC_ASSETS = ['./'];
+
+self.addEventListener('install', e => {
+  e.waitUntil(
+    caches.open(CACHE_NAME).then(cache => cache.addAll(STATIC_ASSETS))
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(
+    caches.keys().then(keys =>
+      Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET') return;
+  e.respondWith(
+    caches.match(e.request).then(cached => {
+      if (cached) return cached;
+      return fetch(e.request).then(response => {
+        if (response && response.status === 200 && response.type === 'basic') {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(e.request, clone));
+        }
+        return response;
+      }).catch(() => caches.match('./'));
+    })
+  );
+});
+`;
+
+    const blob = new Blob([swCode], { type: 'application/javascript' });
+    const url  = URL.createObjectURL(blob);
+
+    navigator.serviceWorker.register(url).catch(() => {
+      // Service Worker via blob pode falhar em alguns contextos — silencia o erro
+    });
+  }
+
+  function init() {
+    injectManifest();
+    registerServiceWorker();
+  }
+
+  return { init };
+})();
+
+/* ══════════════════════════════════════════════════════════════
+   MÓDULO: RIPPLE
+   Efeito ripple em todos os cards e botões
+   ══════════════════════════════════════════════════════════════ */
+const Ripple = (() => {
+  function init() {
+    document.querySelectorAll('.service-card, .btn-primary, .btn-secondary, .nav-item').forEach(el => {
+      el.addEventListener('pointerdown', e => UI.addRipple(el, e));
+    });
+  }
+  return { init };
+})();
+
+/* ══════════════════════════════════════════════════════════════
+   MÓDULO: SPLASH
+   Gerencia a tela de splash
+   ══════════════════════════════════════════════════════════════ */
+const Splash = (() => {
+  function hide() {
+    const splash = document.getElementById('splash-screen');
+    if (splash) splash.classList.add('hidden');
+  }
+
+  function init() {
+    setTimeout(hide, CONFIG.SPLASH_DURATION);
+  }
+
+  return { init };
+})();
+
+/* ══════════════════════════════════════════════════════════════
+   MÓDULO: HASH_ROUTER
+   Suporte a deep links via hash (#vazamento-agua, etc.)
+   ══════════════════════════════════════════════════════════════ */
+const HashRouter = (() => {
+  const VALID_ROUTES = [
+    'home','vazamento-agua','vazamento-esgoto','religacao',
+    'outras-solicitacoes','atualizacao-cadastral','ouvidoria','debitos'
+  ];
+
+  function handleHash() {
+    const hash = window.location.hash.replace('#', '').trim();
+    if (hash && VALID_ROUTES.includes(hash)) {
+      App.navigate(hash);
+    }
+  }
+
+  function init() {
+    handleHash();
+    window.addEventListener('hashchange', handleHash);
+  }
+
+  return { init };
+})();
+
+/* ══════════════════════════════════════════════════════════════
+   MÓDULO: ACCESSIBILITY
+   Melhorias de acessibilidade
+   ══════════════════════════════════════════════════════════════ */
+const Accessibility = (() => {
+  function init() {
+    // Fecha modal ao clicar no overlay
+    document.getElementById('modal-overlay')?.addEventListener('click', e => {
+      if (e.target === e.currentTarget) UI.hideModal();
+    });
+
+    // Fecha modal com Escape
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') UI.hideModal();
+    });
+
+    // Suporte a Enter/Space em cards
+    document.querySelectorAll('.service-card[role="button"]').forEach(card => {
+      card.addEventListener('keydown', e => {
+        if (e.key === ' ') { e.preventDefault(); card.click(); }
+      });
+    });
+  }
+  return { init };
+})();
+
+/* ══════════════════════════════════════════════════════════════
+   INICIALIZAÇÃO
+   ══════════════════════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', () => {
+  Splash.init();
+  PWA.init();
+  Masks.init();
+  Ripple.init();
+  Accessibility.init();
+  HashRouter.init();
+});
+</script>
+</body>
+</html>
